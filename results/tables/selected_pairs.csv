@@ -1,0 +1,69 @@
+ticker1,ticker2,method
+KO,PEP,Manual Industry Pairs
+XOM,CVX,Manual Industry Pairs
+JPM,BAC,Manual Industry Pairs
+WMT,TGT,Manual Industry Pairs
+V,MA,Manual Industry Pairs
+HD,LOW,Manual Industry Pairs
+GS,MS,Manual Industry Pairs
+CAT,DE,Manual Industry Pairs
+BAC,JPM,Correlation-Based
+MA,V,Correlation-Based
+JPM,MS,Correlation-Based
+GS,MS,Correlation-Based
+BAC,MS,Correlation-Based
+GS,JPM,Correlation-Based
+BAC,GS,Correlation-Based
+CVX,XOM,Correlation-Based
+KO,PEP,Correlation-Based
+COP,CVX,Correlation-Based
+HD,LOW,Correlation-Based
+MA,MSFT,Correlation-Based
+MSFT,V,Correlation-Based
+GOOGL,MSFT,Correlation-Based
+COP,XOM,Correlation-Based
+MSFT,TMO,Cointegration-Based
+LOW,MSFT,Cointegration-Based
+LOW,TMO,Cointegration-Based
+TMO,V,Cointegration-Based
+LOW,V,Cointegration-Based
+LOW,MA,Cointegration-Based
+AMD,PEP,Cointegration-Based
+AMD,MRK,Cointegration-Based
+MA,TMO,Cointegration-Based
+ABBV,CAT,Cointegration-Based
+CVX,UNH,Cointegration-Based
+RTX,WMT,Cointegration-Based
+LOW,WMT,Cointegration-Based
+KO,TMO,Cointegration-Based
+GOOGL,HD,Cointegration-Based
+MA,V,K-Means Clustering
+GS,MS,K-Means Clustering
+BAC,MS,K-Means Clustering
+BAC,GS,K-Means Clustering
+CVX,XOM,K-Means Clustering
+KO,PEP,K-Means Clustering
+MA,MSFT,K-Means Clustering
+MSFT,V,K-Means Clustering
+COP,SLB,K-Means Clustering
+CAT,MS,K-Means Clustering
+TMO,V,K-Means Clustering
+MA,TMO,K-Means Clustering
+CAT,GS,K-Means Clustering
+MSFT,TMO,K-Means Clustering
+BAC,CAT,K-Means Clustering
+MA,V,Hierarchical Clustering
+GS,MS,Hierarchical Clustering
+BAC,MS,Hierarchical Clustering
+BAC,GS,Hierarchical Clustering
+CVX,XOM,Hierarchical Clustering
+MA,MSFT,Hierarchical Clustering
+MSFT,V,Hierarchical Clustering
+COP,SLB,Hierarchical Clustering
+CAT,MS,Hierarchical Clustering
+TMO,V,Hierarchical Clustering
+MA,TMO,Hierarchical Clustering
+CAT,GS,Hierarchical Clustering
+MSFT,TMO,Hierarchical Clustering
+BAC,CAT,Hierarchical Clustering
+BA,RTX,Hierarchical Clustering
