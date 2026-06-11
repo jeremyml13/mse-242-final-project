@@ -66,6 +66,10 @@ The backtest uses a simple spread z-score rule:
 - optionally stop out when absolute z-score exceeds the stop threshold,
 - subtract transaction costs when positions change.
 
+The regression coefficient is treated as a share hedge ratio. Daily dollar
+P&L is computed as the change in stock 1 minus the hedge ratio times the change
+in stock 2, then divided by the prior day's gross dollar exposure.
+
 ## Repository Structure
 
 ```text
@@ -78,4 +82,3 @@ final_project/
 ├── notebooks/
 └── report/
 ```
-

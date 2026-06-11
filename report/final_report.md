@@ -63,6 +63,17 @@ Use an out-of-sample z-score strategy:
 - exit when |z-score| < 0.5,
 - include transaction costs when positions change.
 
+Because beta is a share hedge ratio, daily strategy returns are calculated
+from dollar price changes:
+
+```text
+dollar P&L_t = position_(t-1) * (change in P1_t - beta * change in P2_t)
+return_t = dollar P&L_t / (P1_(t-1) + |beta| * P2_(t-1))
+```
+
+This normalizes each pair by its prior gross dollar exposure before pairs are
+combined into an equal-weight portfolio.
+
 ## Results
 
 After running `python main.py`, insert the method comparison table from:
@@ -98,4 +109,3 @@ A valid conclusion may be positive, negative, or mixed. The key is to connect pe
 - Simple z-score rules may not be optimal.
 - Transaction costs are simplified.
 - Clustering similar stocks does not guarantee cointegrated spreads.
-

@@ -66,6 +66,29 @@ def _extract_trades(position: pd.Series, daily_returns: pd.Series) -> pd.DataFra
     return pd.DataFrame(records)
 
 
+def _compute_pair_returns(
+    price1: pd.Series,
+    price2: pd.Series,
+    position: pd.Series,
+    beta: float,
+    transaction_cost_bps: float,
+) -> tuple[pd.Series, pd.Series]:
+    """Compute returns for one-share/``beta``-share spread positions.
+
+    ``beta`` comes from a price-level regression, so it is a share hedge ratio,
+    not a portfolio weight. Dollar P&L must therefore be computed from price
+    changes before it is normalized by the prior day's gross dollar exposure.
+    """
+    previous_position = position.shift(1).fillna(0.0)
+    dollar_pnl = previous_position * (price1.diff().fillna(0.0) - beta * price2.diff().fillna(0.0))
+    gross_exposure = price1.shift(1) + abs(beta) * price2.shift(1)
+    gross_return = (dollar_pnl / gross_exposure).replace([np.inf, -np.inf], np.nan).fillna(0.0)
+
+    turnover = position.diff().abs().fillna(position.abs())
+    costs = turnover * (transaction_cost_bps / 10000.0)
+    return gross_return - costs, turnover
+
+
 def backtest_pair(
     train_price1: pd.Series,
     train_price2: pd.Series,
@@ -89,14 +112,13 @@ def backtest_pair(
 
     aligned = pd.concat([test_price1, test_price2, position], axis=1).dropna()
     aligned.columns = ["price1", "price2", "position"]
-    ret1 = aligned["price1"].pct_change().fillna(0.0)
-    ret2 = aligned["price2"].pct_change().fillna(0.0)
-
-    gross_exposure = 1.0 + abs(beta)
-    pair_return = aligned["position"].shift(1).fillna(0.0) * (ret1 - beta * ret2) / gross_exposure
-    turnover = aligned["position"].diff().abs().fillna(aligned["position"].abs())
-    costs = turnover * (transaction_cost_bps / 10000.0)
-    net_return = pair_return - costs
+    net_return, turnover = _compute_pair_returns(
+        aligned["price1"],
+        aligned["price2"],
+        aligned["position"],
+        beta,
+        transaction_cost_bps,
+    )
     trades = _extract_trades(aligned["position"], net_return)
 
     summary = summarize_returns(net_return, trades)
@@ -170,4 +192,3 @@ def backtest_many_pairs(
         "portfolio_returns": portfolio_returns.rename(method),
         "trades": trades_df,
     }
-
