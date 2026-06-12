@@ -1,7 +1,3 @@
-"""Z-score pairs trading backtests."""
-
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 
@@ -10,11 +6,11 @@ from .spread import apply_spread, compute_zscore, estimate_spread
 
 
 def _position_from_zscore(
-    zscores: pd.Series,
-    entry_z: float,
-    exit_z: float,
-    stop_z: float | None,
-) -> pd.Series:
+    zscores,
+    entry_z,
+    exit_z,
+    stop_z,
+):
     position = pd.Series(0.0, index=zscores.index)
     current = 0.0
     for date, z in zscores.items():
@@ -34,7 +30,7 @@ def _position_from_zscore(
     return position
 
 
-def _extract_trades(position: pd.Series, daily_returns: pd.Series) -> pd.DataFrame:
+def _extract_trades(position, daily_returns):
     records = []
     in_trade = False
     start_date = None
@@ -67,18 +63,12 @@ def _extract_trades(position: pd.Series, daily_returns: pd.Series) -> pd.DataFra
 
 
 def _compute_pair_returns(
-    price1: pd.Series,
-    price2: pd.Series,
-    position: pd.Series,
-    beta: float,
-    transaction_cost_bps: float,
-) -> tuple[pd.Series, pd.Series]:
-    """Compute returns for one-share/``beta``-share spread positions.
-
-    ``beta`` comes from a price-level regression, so it is a share hedge ratio,
-    not a portfolio weight. Dollar P&L must therefore be computed from price
-    changes before it is normalized by the prior day's gross dollar exposure.
-    """
+    price1,
+    price2,
+    position,
+    beta,
+    transaction_cost_bps,
+):
     previous_position = position.shift(1).fillna(0.0)
     dollar_pnl = previous_position * (price1.diff().fillna(0.0) - beta * price2.diff().fillna(0.0))
     gross_exposure = price1.shift(1) + abs(beta) * price2.shift(1)
@@ -90,19 +80,18 @@ def _compute_pair_returns(
 
 
 def backtest_pair(
-    train_price1: pd.Series,
-    train_price2: pd.Series,
-    test_price1: pd.Series,
-    test_price2: pd.Series,
-    ticker1: str,
-    ticker2: str,
-    entry_z: float = 2.0,
-    exit_z: float = 0.5,
-    lookback_window: int = 20,
-    transaction_cost_bps: float = 5.0,
-    stop_z: float | None = 4.0,
-) -> dict[str, object]:
-    """Backtest one pair using hedge ratio estimated on the training sample."""
+    train_price1,
+    train_price2,
+    test_price1,
+    test_price2,
+    ticker1,
+    ticker2,
+    entry_z=2.0,
+    exit_z=0.5,
+    lookback_window=20,
+    transaction_cost_bps=5.0,
+    stop_z=4.0,
+):
     estimated = estimate_spread(train_price1, train_price2)
     alpha = float(estimated["alpha"])
     beta = float(estimated["beta"])
@@ -143,13 +132,12 @@ def backtest_pair(
 
 
 def backtest_many_pairs(
-    pairs: list[tuple[str, str]],
-    train_prices: pd.DataFrame,
-    test_prices: pd.DataFrame,
-    method: str,
+    pairs,
+    train_prices,
+    test_prices,
+    method,
     **kwargs,
-) -> dict[str, object]:
-    """Backtest a list of pairs and aggregate equal-weight daily returns."""
+):
     summaries = []
     returns = []
     trades = []

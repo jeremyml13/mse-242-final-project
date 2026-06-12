@@ -1,32 +1,28 @@
-"""Performance metrics for strategy equity curves and trades."""
-
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 
 
-def sharpe_ratio(returns: pd.Series, periods_per_year: int = 252) -> float:
+def sharpe_ratio(returns, periods_per_year=252):
     returns = returns.dropna()
     if returns.empty or returns.std() == 0:
         return np.nan
     return float(np.sqrt(periods_per_year) * returns.mean() / returns.std())
 
 
-def max_drawdown(returns: pd.Series) -> float:
+def max_drawdown(returns):
     equity = (1.0 + returns.fillna(0.0)).cumprod()
     drawdown = equity / equity.cummax() - 1.0
     return float(drawdown.min()) if not drawdown.empty else np.nan
 
 
-def cumulative_return(returns: pd.Series) -> float:
+def cumulative_return(returns):
     returns = returns.fillna(0.0)
     if returns.empty:
         return np.nan
     return float((1.0 + returns).prod() - 1.0)
 
 
-def annualized_return(returns: pd.Series, periods_per_year: int = 252) -> float:
+def annualized_return(returns, periods_per_year=252):
     returns = returns.fillna(0.0)
     if returns.empty:
         return np.nan
@@ -37,8 +33,7 @@ def annualized_return(returns: pd.Series, periods_per_year: int = 252) -> float:
     return float(total ** (1.0 / years) - 1.0)
 
 
-def summarize_returns(returns: pd.Series, trades: pd.DataFrame | None = None) -> dict[str, float]:
-    """Compute strategy metrics from daily returns and optional trade records."""
+def summarize_returns(returns, trades=None):
     summary = {
         "cumulative_return": cumulative_return(returns),
         "annualized_return": annualized_return(returns),
@@ -57,4 +52,3 @@ def summarize_returns(returns: pd.Series, trades: pd.DataFrame | None = None) ->
             }
         )
     return summary
-

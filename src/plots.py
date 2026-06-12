@@ -1,7 +1,3 @@
-"""Plotting helpers for project outputs."""
-
-from __future__ import annotations
-
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -11,8 +7,7 @@ from scipy.cluster.hierarchy import dendrogram, linkage
 from sklearn.decomposition import PCA
 
 
-def plot_cluster_pca(features: pd.DataFrame, assignments: pd.Series, path: str | Path, title: str) -> None:
-    """Save a two-dimensional PCA scatter plot colored by cluster."""
+def plot_cluster_pca(features, assignments, path, title):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     pca = PCA(n_components=2, random_state=42)
@@ -29,8 +24,7 @@ def plot_cluster_pca(features: pd.DataFrame, assignments: pd.Series, path: str |
     plt.close()
 
 
-def plot_dendrogram(features: pd.DataFrame, path: str | Path, method: str = "ward") -> None:
-    """Save a hierarchical clustering dendrogram."""
+def plot_dendrogram(features, path, method="ward"):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     linked = linkage(features, method=method)
@@ -42,8 +36,7 @@ def plot_dendrogram(features: pd.DataFrame, path: str | Path, method: str = "war
     plt.close()
 
 
-def plot_cumulative_returns(returns: pd.DataFrame, path: str | Path) -> None:
-    """Save cumulative return curves for each strategy method."""
+def plot_cumulative_returns(returns, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     cumulative = (1.0 + returns.fillna(0.0)).cumprod() - 1.0

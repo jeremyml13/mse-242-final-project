@@ -1,7 +1,3 @@
-"""Data download, cleaning, and splitting utilities."""
-
-from __future__ import annotations
-
 from pathlib import Path
 
 import numpy as np
@@ -10,17 +6,12 @@ import yfinance as yf
 
 
 def download_prices(
-    tickers: list[str],
-    start_date: str,
-    end_date: str,
-    output_path: str | Path | None = None,
-    min_non_null_fraction: float = 0.9,
-) -> pd.DataFrame:
-    """Download adjusted close prices from Yahoo Finance.
-
-    Auto-adjusted close prices are used so dividends and splits are reflected in
-    the price series. Securities with too much missing data are removed.
-    """
+    tickers,
+    start_date,
+    end_date,
+    output_path=None,
+    min_non_null_fraction=0.9,
+):
     tickers = sorted(set(tickers))
     data = yf.download(
         tickers=tickers,
@@ -50,8 +41,7 @@ def download_prices(
     return prices
 
 
-def clean_prices(prices: pd.DataFrame, min_non_null_fraction: float = 0.9) -> pd.DataFrame:
-    """Align prices, drop sparse columns, and fill small gaps."""
+def clean_prices(prices, min_non_null_fraction=0.9):
     prices = prices.sort_index()
     keep = prices.notna().mean() >= min_non_null_fraction
     prices = prices.loc[:, keep]
@@ -61,14 +51,12 @@ def clean_prices(prices: pd.DataFrame, min_non_null_fraction: float = 0.9) -> pd
     return prices
 
 
-def compute_log_returns(prices: pd.DataFrame) -> pd.DataFrame:
-    """Compute daily log returns from adjusted prices."""
+def compute_log_returns(prices):
     returns = np.log(prices / prices.shift(1))
     return returns.replace([np.inf, -np.inf], np.nan).dropna(how="all")
 
 
-def split_by_date(data: pd.DataFrame, split_date: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Split a date-indexed DataFrame into train and test samples."""
+def split_by_date(data, split_date):
     split_ts = pd.Timestamp(split_date)
     train = data.loc[data.index < split_ts].copy()
     test = data.loc[data.index >= split_ts].copy()
@@ -77,14 +65,11 @@ def split_by_date(data: pd.DataFrame, split_date: str) -> tuple[pd.DataFrame, pd
     return train, test
 
 
-def save_dataframe(df: pd.DataFrame, path: str | Path) -> None:
-    """Save a DataFrame to CSV, creating parent directories if needed."""
+def save_dataframe(df, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path)
 
 
-def load_prices(path: str | Path) -> pd.DataFrame:
-    """Load prices from a CSV created by this project."""
+def load_prices(path):
     return pd.read_csv(path, index_col=0, parse_dates=True)
-

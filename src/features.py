@@ -1,20 +1,16 @@
-"""Feature engineering for stock clustering."""
-
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
 
-def _momentum_from_returns(series: pd.Series, window: int) -> float:
+def _momentum_from_returns(series, window):
     trailing = series.dropna().tail(window)
     if trailing.empty:
         return np.nan
     return float(np.exp(trailing.sum()) - 1.0)
 
 
-def _max_drawdown_from_returns(series: pd.Series) -> float:
+def _max_drawdown_from_returns(series):
     wealth = np.exp(series.dropna().cumsum())
     if wealth.empty:
         return np.nan
@@ -23,7 +19,7 @@ def _max_drawdown_from_returns(series: pd.Series) -> float:
     return float(drawdown.min())
 
 
-def _beta_to_market(stock_returns: pd.Series, market_returns: pd.Series | None) -> float:
+def _beta_to_market(stock_returns, market_returns):
     if market_returns is None:
         return np.nan
     aligned = pd.concat([stock_returns, market_returns], axis=1).dropna()
@@ -34,11 +30,10 @@ def _beta_to_market(stock_returns: pd.Series, market_returns: pd.Series | None) 
 
 
 def compute_return_features(
-    returns: pd.DataFrame,
-    market_returns: pd.Series | None = None,
-    periods_per_year: int = 252,
-) -> pd.DataFrame:
-    """Compute return-based stock features using a training return matrix."""
+    returns,
+    market_returns=None,
+    periods_per_year=252,
+):
     rows = []
     for ticker in returns.columns:
         series = returns[ticker].dropna()
@@ -66,8 +61,7 @@ def compute_return_features(
     return features.replace([np.inf, -np.inf], np.nan)
 
 
-def standardize_features(feature_df: pd.DataFrame) -> tuple[pd.DataFrame, StandardScaler]:
-    """Median-impute and standardize features for distance-based clustering."""
+def standardize_features(feature_df):
     cleaned = feature_df.copy()
     cleaned = cleaned.apply(lambda col: col.fillna(col.median()), axis=0)
     cleaned = cleaned.fillna(0.0)
@@ -78,4 +72,3 @@ def standardize_features(feature_df: pd.DataFrame) -> tuple[pd.DataFrame, Standa
         columns=cleaned.columns,
     )
     return scaled, scaler
-

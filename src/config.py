@@ -1,7 +1,3 @@
-"""Project configuration defaults."""
-
-from __future__ import annotations
-
 from pathlib import Path
 
 
@@ -65,4 +61,3 @@ MANUAL_INDUSTRY_PAIRS = [
     ("GS", "MS"),
     ("CAT", "DE"),
 ]
-
